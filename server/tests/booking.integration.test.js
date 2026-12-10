@@ -148,9 +148,13 @@ describe("booking seat reservations", () => {
       .send({ showId: show._id.toString(), selectedSeats: ["A1", "A2", "A3"] })
       .expect(200);
 
-    const lineItem = stripeMock.checkout.sessions.create.mock.calls[0][0].line_items[0];
+    const checkout = stripeMock.checkout.sessions.create.mock.calls[0][0];
+    const lineItem = checkout.line_items[0];
     expect(lineItem.price_data.unit_amount).toBe(1250);
     expect(lineItem.quantity).toBe(3);
+    expect(checkout.expires_at).toBeGreaterThanOrEqual(
+      Math.floor(Date.now() / 1000) + 30 * 60,
+    );
   });
 
   test("returns 429 after the authenticated user's booking limit is exceeded", async () => {

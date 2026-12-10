@@ -88,7 +88,8 @@ export const createBooking = async (req, res, next) => {
         metadata: {
           bookingId: booking._id.toString(),
         },
-        expires_at: Math.floor(holdExpiresAt.getTime() / 1000),
+        // Stripe requires at least 30 minutes; the separate hold job expires checkout at 10 minutes.
+        expires_at: Math.floor(Date.now() / 1000) + 35 * 60,
       });
     } catch (error) {
       try {

@@ -12,7 +12,7 @@ import adminRouter from "./routes/adminRoutes.js";
 import userRouter from "./routes/userRoutes.js";
 import { stripeWebhooks } from "./controllers/stripeWebhooks.js";
 import AppError from "./errors/AppError.js";
-import { requestLogger } from "./configs/observability.js";
+import { logger, requestLogger } from "./configs/observability.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 
 const allowedOrigins = (process.env.CLIENT_URL || "")
@@ -48,6 +48,14 @@ const trustProxyFromEnv = () => {
 
 const getBookingRateLimitMax = () =>
   positiveIntegerFromEnv(process.env.BOOKING_RATE_LIMIT_MAX, 10);
+const generalRateLimitMax = positiveIntegerFromEnv(
+  process.env.GENERAL_RATE_LIMIT_MAX,
+  100,
+);
+const generalRateLimitWindowMs = positiveIntegerFromEnv(
+  process.env.GENERAL_RATE_LIMIT_WINDOW_MS,
+  15 * 60 * 1000,
+);
 const bookingRateLimitWindowMs = positiveIntegerFromEnv(
   process.env.BOOKING_RATE_LIMIT_WINDOW_MS,
   60 * 1000,
@@ -61,8 +69,8 @@ if (process.env.NODE_ENV === "production" && getBookingRateLimitMax() > 100) {
 }
 
 const generalLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 100,
+  windowMs: generalRateLimitWindowMs,
+  limit: generalRateLimitMax,
   standardHeaders: "draft-8",
   legacyHeaders: false,
   skip: () => process.env.NODE_ENV === "test",

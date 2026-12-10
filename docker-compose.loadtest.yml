@@ -1,0 +1,6 @@
+# Explicit local load-test override. Do not use on a public deployment.
+services:
+  server:
+    environment:
+      GENERAL_RATE_LIMIT_MAX: "1000000"
+      CLIENT_URL: http://localhost:5173
